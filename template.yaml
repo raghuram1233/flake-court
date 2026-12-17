@@ -1,0 +1,170 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Flake Court - find code that breaks at New Year and prove the fix works.
+
+Parameters:
+  BedrockModelId:
+    Type: String
+    Default: ""
+    Description: Bedrock model or inference profile id for the fix agent. Empty uses the Strands Agents default.
+  BedrockRegion:
+    Type: String
+    Default: ""
+    Description: Region for Bedrock calls. Empty uses the stack's region.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    CodeUri: backend/
+    MemorySize: 1024
+    Timeout: 90
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref RunsTable
+        BUCKET_NAME: !Ref LogsBucket
+  HttpApi:
+    CorsConfiguration:
+      AllowOrigins: ["*"]
+      AllowMethods: [GET, POST]
+      AllowHeaders: [content-type]
+
+Resources:
+  RunsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+
+  LogsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - { Id: expire-logs, Status: Enabled, ExpirationInDays: 30 }
+
+  # One test run under one condition. Step Functions runs 100 of these side by side.
+  RunTestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.run_test
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref RunsTable }
+        - S3CrudPolicy: { BucketName: !Ref LogsBucket }
+
+  AnalyzeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.analyze
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref RunsTable }
+        - S3CrudPolicy: { BucketName: !Ref LogsBucket }
+
+  RunStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Policies:
+        - LambdaInvokePolicy: { FunctionName: !Ref RunTestFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref AnalyzeFunction }
+      DefinitionSubstitutions:
+        RunTestArn: !GetAtt RunTestFunction.Arn
+        AnalyzeArn: !GetAtt AnalyzeFunction.Arn
+      Definition:
+        Comment: Run a test under 100 conditions in parallel, then find the cause.
+        StartAt: RunAll
+        States:
+          RunAll:
+            Type: Map
+            ItemsPath: $.items
+            MaxConcurrency: 100
+            ItemSelector:
+              run_id.$: $.run_id
+              index.$: $$.Map.Item.Index
+              condition.$: $$.Map.Item.Value
+            ItemProcessor:
+              ProcessorConfig: { Mode: INLINE }
+              StartAt: RunTest
+              States:
+                RunTest:
+                  Type: Task
+                  Resource: arn:aws:states:::lambda:invoke
+                  Parameters:
+                    FunctionName: ${RunTestArn}
+                    Payload.$: $
+                  OutputPath: $.Payload
+                  Retry:
+                    - ErrorEquals: [Lambda.TooManyRequestsException, Lambda.ServiceException, Lambda.SdkClientException]
+                      IntervalSeconds: 2
+                      MaxAttempts: 8
+                      BackoffRate: 2
+                      JitterStrategy: FULL
+                  End: true
+            ResultPath: null
+            Next: Analyze
+          Analyze:
+            Type: Task
+            Resource: arn:aws:states:::lambda:invoke
+            Parameters:
+              FunctionName: ${AnalyzeArn}
+              Payload:
+                run_id.$: $.run_id
+            OutputPath: $.Payload
+            End: true
+
+  # Strands agent on Bedrock: reads the code, tries fixes, then starts a rerun with the fix.
+  FixFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.fix
+      Timeout: 600
+      MemorySize: 2048
+      Environment:
+        Variables:
+          STATE_MACHINE_ARN: !Ref RunStateMachine
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_REGION: !Ref BedrockRegion
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref RunsTable }
+        - S3CrudPolicy: { BucketName: !Ref LogsBucket }
+        - StepFunctionsExecutionPolicy: { StateMachineName: !GetAtt RunStateMachine.Name }
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource: "*"
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.api
+      Timeout: 29
+      Environment:
+        Variables:
+          STATE_MACHINE_ARN: !Ref RunStateMachine
+          FIX_FUNCTION_NAME: !Ref FixFunction
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref RunsTable }
+        - S3ReadPolicy: { BucketName: !Ref LogsBucket }
+        - StepFunctionsExecutionPolicy: { StateMachineName: !GetAtt RunStateMachine.Name }
+        - LambdaInvokePolicy: { FunctionName: !Ref FixFunction }
+      Events:
+        Projects: { Type: HttpApi, Properties: { Path: /projects, Method: GET } }
+        StartRun: { Type: HttpApi, Properties: { Path: /runs, Method: POST } }
+        GetRun: { Type: HttpApi, Properties: { Path: "/runs/{id}", Method: GET } }
+        Fix: { Type: HttpApi, Properties: { Path: "/runs/{id}/fix", Method: POST } }
+
+Outputs:
+  ApiUrl:
+    Description: Put this in frontend/.env.production as VITE_API_URL
+    Value: !Sub https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  StateMachineArn:
+    Value: !Ref RunStateMachine
