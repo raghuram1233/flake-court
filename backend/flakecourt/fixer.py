@@ -82,7 +82,11 @@ def suggest_fix(project: str, target: str, results: list[dict], analysis: dict) 
                 lines.append(f"FAILED under {c}: {r['log'][-800:]}")
         return "\n".join(lines)
 
-    model_kwargs = {"region_name": os.environ.get("BEDROCK_REGION") or None}
+    model_kwargs = {
+        "region_name": os.environ.get("BEDROCK_REGION") or None,
+        # Some accounts (e.g. new Free plan ones) allow Converse but not ConverseStream.
+        "streaming": os.environ.get("BEDROCK_STREAMING", "1") != "0",
+    }
     if os.environ.get("BEDROCK_MODEL_ID"):
         model_kwargs["model_id"] = os.environ["BEDROCK_MODEL_ID"]
     agent = Agent(
