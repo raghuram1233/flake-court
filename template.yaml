@@ -7,6 +7,10 @@ Parameters:
     Type: String
     Default: ""
     Description: Bedrock model or inference profile id for the fix agent. Empty uses the Strands Agents default.
+  MaxParallel:
+    Type: Number
+    Default: 8
+    Description: Test runs at once. Keep it below your account's Lambda concurrency limit (new accounts have 10).
   BedrockRegion:
     Type: String
     Default: ""
@@ -14,8 +18,8 @@ Parameters:
 
 Globals:
   Function:
-    Runtime: python3.12
-    Architectures: [arm64]
+    Runtime: python3.13
+    Architectures: [x86_64]
     CodeUri: backend/
     MemorySize: 1024
     Timeout: 90
@@ -86,7 +90,7 @@ Resources:
           RunAll:
             Type: Map
             ItemsPath: $.items
-            MaxConcurrency: 100
+            MaxConcurrencyPath: $.max_concurrency
             ItemSelector:
               run_id.$: $.run_id
               index.$: $$.Map.Item.Index
@@ -132,6 +136,7 @@ Resources:
         Variables:
           STATE_MACHINE_ARN: !Ref RunStateMachine
           BEDROCK_MODEL_ID: !Ref BedrockModelId
+          MAX_PARALLEL: !Ref MaxParallel
           BEDROCK_REGION: !Ref BedrockRegion
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref RunsTable }
@@ -151,6 +156,7 @@ Resources:
         Variables:
           STATE_MACHINE_ARN: !Ref RunStateMachine
           FIX_FUNCTION_NAME: !Ref FixFunction
+          MAX_PARALLEL: !Ref MaxParallel
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref RunsTable }
         - S3ReadPolicy: { BucketName: !Ref LogsBucket }

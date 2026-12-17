@@ -23,7 +23,8 @@ def launch(run_id: str, conds: list[dict]):
     sfn.start_execution(
         stateMachineArn=os.environ["STATE_MACHINE_ARN"],
         name=run_id,
-        input=json.dumps({"run_id": run_id, "items": conds}),
+        input=json.dumps({"run_id": run_id, "items": conds,
+                          "max_concurrency": int(os.environ.get("MAX_PARALLEL", "8"))}),
     )
 
 

@@ -17,17 +17,20 @@ function useRun(id) {
     if (!id) return setRun(null);
     let stop = false;
     let timer;
+    let failures = 0;
     const tick = async () => {
       try {
         const r = await getRun(id);
         if (stop) return;
+        failures = 0;
         setRun(r);
         setError("");
         const busy = r.status !== "done" || r.fix_status === "working";
-        timer = setTimeout(tick, busy ? 1000 : 5000);
+        timer = setTimeout(tick, busy ? 1500 : 5000);
       } catch (e) {
         if (!stop) {
-          setError(e.message);
+          // a busy API can drop one poll; only show an error if it keeps failing
+          if (++failures >= 3) setError(e.message);
           timer = setTimeout(tick, 3000);
         }
       }

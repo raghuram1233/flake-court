@@ -1,8 +1,8 @@
-# ❄ Flake Court
+# â„ Flake Court
 
 **Finds code that will break at New Year, and proves the fix works, so the on-call engineer can enjoy the holiday.**
 
-Built for **Winter Hacks** (WeMakeDevs × AWS Builder Center, Dec 17–20, 2026).
+Built for **Winter Hacks** (WeMakeDevs Ã— AWS Builder Center, Dec 17â€“20, 2026).
 
 Some code works all year, then fails around January 1. Example: January 1, 2027 is in ISO week 53 of 2026. Careless code prints "2027 week 53", a week that does not exist. The tests pass in December, so nobody notices until the pager goes off on New Year's Eve.
 
@@ -10,7 +10,7 @@ Flake Court:
 
 1. You pick a project and a test.
 2. It runs the test **100 times on AWS Lambda, side by side** (AWS Step Functions), each time changing the **date, timezone, test order and random seed**.
-3. It shows a 10×10 grid: green for a pass, red for a failure.
+3. It shows a 10Ã—10 grid: green for a pass, red for a failure.
 4. It works out **which condition causes the failures**, e.g. "When the date is Dec 27 to Jan 1: 12 of 27 runs failed. Otherwise: 0 of 73."
 5. An **AI agent (Strands Agents on Amazon Bedrock)** reads the code, tries fixes against the failing conditions, and suggests the smallest one that works.
 6. It **reruns the same 100 conditions with the fix** and shows a second grid beside the first, all green.
@@ -19,18 +19,18 @@ Flake Court:
 
 ```
 React site (AWS Amplify Hosting)
-        │  HTTPS
-        ▼
-API Gateway (HTTP API) ──► Lambda: api
-                              │ start execution            │ async invoke
-                              ▼                            ▼
+        â”‚  HTTPS
+        â–¼
+API Gateway (HTTP API) â”€â”€â–º Lambda: api
+                              â”‚ start execution            â”‚ async invoke
+                              â–¼                            â–¼
                  Step Functions state machine        Lambda: fix
-                 ┌──────────────────────────┐        Strands Agents + Amazon Bedrock
-                 │ Map (100 in parallel)    │        tools: list_files, read_file, try_fix
-                 │   └► Lambda: run_test    │        └► starts a new run with the patch
-                 │ Lambda: analyze          │
-                 └──────────────────────────┘
-                              │
+                 â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”        Strands Agents + Amazon Bedrock
+                 â”‚ Map (100 in parallel)    â”‚        tools: list_files, read_file, try_fix
+                 â”‚   â””â–º Lambda: run_test    â”‚        â””â–º starts a new run with the patch
+                 â”‚ Lambda: analyze          â”‚
+                 â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                              â”‚
                  DynamoDB (runs + results)    S3 (full pytest logs)
 ```
 
@@ -92,7 +92,7 @@ frontend/                         React + Vite site
 
 ## Run it locally
 
-Needs Python 3.12+ and Node 20+.
+Needs Python 3.13 and Node 20+.
 
 ```powershell
 pip install -r backend/requirements.txt
@@ -127,13 +127,13 @@ Needs the [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model
    npm run build
    ```
 
-4. Host it on **AWS Amplify**: Amplify console → *Create new app* → *Deploy without Git* → upload a zip of `frontend/dist`. (Or connect the GitHub repo with app root `frontend`, build command `npm run build`, output `dist`, and env var `VITE_API_URL`.)
+4. Host it on **AWS Amplify**: Amplify console â†’ *Create new app* â†’ *Deploy without Git* â†’ upload a zip of `frontend/dist`. (Or connect the GitHub repo with app root `frontend`, build command `npm run build`, output `dist`, and env var `VITE_API_URL`.)
 
-New AWS accounts can have a low Lambda concurrency limit (sometimes 10). The state machine retries throttled runs with backoff, so 100 runs still finish, just a bit slower.
+New AWS accounts can run only 10 Lambdas at once. The `MaxParallel` parameter (default 8) keeps test runs below that so the API stays responsive. Ask for a higher "Concurrent executions" quota in Service Quotas, then redeploy with e.g. `--parameter-overrides MaxParallel=100`.
 
 ## Cost
 
-Per 100-run check: about 100 Lambda invocations of ~1–2 s at 1 GB, ~200 DynamoDB writes, 100 small S3 objects, one Step Functions execution with ~200 state transitions, all within Free Tier for a demo. The fix agent makes a handful of Bedrock calls per fix.
+Per 100-run check: about 100 Lambda invocations of ~1â€“2 s at 1 GB, ~200 DynamoDB writes, 100 small S3 objects, one Step Functions execution with ~200 state transitions, all within Free Tier for a demo. The fix agent makes a handful of Bedrock calls per fix.
 
 ## AI tools used
 
