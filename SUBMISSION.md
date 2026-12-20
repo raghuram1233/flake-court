@@ -12,7 +12,7 @@ Finds code that will break at New Year, and proves the fix works, so the on-call
 
 ## Description (~150 words)
 
-Some code works all year, then fails around January 1. January 1, 2027 is in ISO week 53 of 2026, so careless code prints "2027 week 53", a week that does not exist. Tests pass in December, so nobody notices until the pager goes off on New Year's Eve.
+Some code works all year, then breaks on New Year's Day. For example, a delivery date label can suddenly show a week that doesn't exist. The tests pass in December, so nobody notices until it fails on January 1.
 
 Flake Court runs one test 100 times side by side, changing the date, timezone, test order and random seed each time, and shows a green and red grid. It then names the condition behind the failures in plain words: "When the date is Dec 27 to Jan 1: 12 of 27 runs failed. Otherwise: 0 of 73."
 

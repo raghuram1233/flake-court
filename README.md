@@ -18,7 +18,7 @@ powershell -ExecutionPolicy Bypass -File .\start.ps1
 
 It checks for Python 3.11+, Node 20+ and [Ollama](https://ollama.com/download), installs what the project needs, downloads the open-source model `qwen2.5-coder:7b` (about 5 GB, first run only), builds the site and opens http://localhost:8000. Pick **festive-shop**, click **Run it 100 times**, then **Suggest a fix and prove it**. No Ollama? Run `.\start.ps1 -Offline` for the built-in demo fix (not AI).
 
-Some code works all year, then fails around January 1. Example: January 1, 2027 is in ISO week 53 of 2026. Careless code prints "2027 week 53", a week that does not exist. The tests pass in December, so nobody notices until the pager goes off on New Year's Eve.
+Some code works all year, then breaks on New Year's Day. For example, a delivery date label can suddenly show a week that doesn't exist. The tests pass in December, so nobody notices until it fails on January 1.
 
 Flake Court:
 

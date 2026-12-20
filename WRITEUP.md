@@ -2,7 +2,7 @@
 
 ## The problem
 
-Some code works all year and breaks around January 1. January 1, 2027 is in ISO week 53 of 2026, so code that pairs the calendar year with the ISO week prints "2027 week 53", a week that does not exist. Timezones make it worse: 10 PM on December 31 in London is already New Year in India. These bugs hide because the tests pass every day they are run in December. The person who finds them is the on-call engineer, on New Year's Eve.
+Some code works all year, then breaks on New Year's Day. For example, a delivery date label can suddenly show a week that doesn't exist. Timezones make it worse: 10 PM on December 31 in London is already New Year in India. These bugs hide because the tests pass every day they are run in December. The person who finds them is the on-call engineer, on New Year's Eve.
 
 **Who it is for:** developers and on-call engineers who want a quiet holiday. Run Flake Court before the break and find out which tests will fail at New Year, and why.
 
