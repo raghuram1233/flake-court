@@ -25,10 +25,18 @@ if (-not (Test-Path (Join-Path $tools "node_modules\playwright"))) { throw "play
 New-Item -ItemType Directory -Force $work | Out-Null
 
 # 1. narration clips
-$rate = if ($env:DEMO_RATE) { [int]$env:DEMO_RATE } else { 0 }
+$rate = if ($env:DEMO_RATE -and $env:DEMO_TTS -eq "windows") { [int]$env:DEMO_RATE } else { 0 }
 $ttsArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $demo "tts.ps1"), "-Mode", $mode, "-OutDir", (Join-Path $work "tts"), "-Rate", $rate)
 if ($env:DEMO_VOICE) { $ttsArgs += @("-Voice", $env:DEMO_VOICE) }
-& powershell @ttsArgs
+$ffmpeg = (node -e "console.log(require(process.argv[1]))" (Join-Path $tools "node_modules\ffmpeg-static"))
+if ($env:DEMO_TTS -eq "windows") {
+  & powershell @ttsArgs
+} else {
+  # natural neural voice (default): pip install edge-tts; DEMO_VOICE e.g. en-US-AvaNeural, DEMO_RATE e.g. +5%
+  $r = if ($env:DEMO_RATE) { $env:DEMO_RATE } else { "+0%" }
+  $v = if ($env:DEMO_VOICE) { $env:DEMO_VOICE } else { "en-US-AndrewNeural" }  # PowerShell 5 drops empty args
+  python (Join-Path $demo "tts_edge.py") $mode (Join-Path $work "tts") $ffmpeg $v $r
+}
 if ($LASTEXITCODE) { throw "TTS failed" }
 
 # 2. start the app

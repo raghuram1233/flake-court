@@ -1,80 +1,67 @@
 {
-  "_note": "One entry per scene. 'text' is shown as subtitles; 'say' (optional) is what the TTS voice reads (for pronunciation). Scenes with 'offline'/'ollama' variants pick one by DEMO_MODE.",
-  "scenes": [
-    {
-      "id": "title",
-      "text": "Flake Court finds code that breaks at New Year, and proves the fix. January 1st, 2027 is in ISO week 53 of 2026, so careless code prints \"2027 week 53\", a week that does not exist.",
-      "say": "Flake Court finds code that breaks at New Year, and proves the fix. January first, twenty twenty-seven, is in I.S.O. week fifty-three of twenty twenty-six. So careless code prints: twenty twenty-seven, week fifty-three. A week that does not exist."
-    },
-    {
-      "id": "who",
-      "text": "The tests pass all December, so the on-call engineer finds out on New Year's Eve. Flake Court is for developers and on-call engineers, before the holiday break."
-    },
-    {
-      "id": "pick",
-      "text": "Pick a project, festive-shop, and run its tests 100 times.",
-      "say": "Pick a project, festive shop, and run its tests a hundred times."
-    },
-    {
-      "id": "grid",
-      "text": "Each run gets a different date, timezone, test order and random seed, all in parallel. Green is a pass, red is a failure.",
-      "say": "Each run gets a different date, time zone, test order, and random seed, all in parallel. Green is a pass. Red is a failure."
-    },
-    {
-      "id": "red",
-      "text": "Click a red square to see what the code saw: a date right at New Year."
-    },
-    {
-      "id": "verdict",
-      "text": "Flake Court names the cause in plain words. Cause: date. The failures only happen around New Year; every other date passes.",
-      "say": "Flake Court names the cause in plain words. Cause: date. The failures only happen around New Year. Every other date passes."
-    },
-    {
-      "id": "fix",
-      "offline": {
-        "text": "Now: suggest a fix and prove it. This recording uses offline mode, so this is the built-in demo fix, not AI.",
-        "say": "Now: suggest a fix, and prove it. This recording uses offline mode, so this is the built-in demo fix, not A.I."
-      },
-      "ollama": {
-        "text": "Now: suggest a fix and prove it. The fix agent, built with Strands Agents, runs an open-source model on this PC through Ollama.",
-        "say": "Now: suggest a fix, and prove it. The fix agent, built with Strands Agents, runs an open source model on this PC through Ollama."
-      }
-    },
-    {
-      "id": "diff",
-      "offline": {
-        "text": "The label paired the calendar year with the ISO week. The fix uses the ISO year instead.",
-        "say": "The label paired the calendar year with the I.S.O. week. The fix uses the I.S.O. year instead."
-      },
-      "ollama": {
-        "text": "The agent tested candidate fixes against the failing conditions, and answers with one that passed its own check.",
-        "say": "The agent tested candidate fixes against the failing conditions, and answers with one that passed its own check."
-      }
-    },
-    {
-      "id": "proof",
-      "text": "Then the same 100 conditions run again with the fix. All green. That is the proof.",
-      "say": "Then the same hundred conditions run again with the fix. All green. That is the proof."
-    },
-    {
-      "id": "tz",
-      "text": "A second example: a holiday planner's receipt test. Same 100 runs.",
-      "say": "A second example: a holiday planner's receipt test. Same hundred runs."
-    },
-    {
-      "id": "tzverdict",
-      "text": "Cause: timezone. It fails exactly when the local date differs from the UTC date.",
-      "say": "Cause: time zone. It fails exactly when the local date differs from the U.T.C. date."
-    },
-    {
-      "id": "aws",
-      "text": "Where AWS fits: the fix agent is built with Strands Agents, AWS open source, and runs on Amazon Bedrock or an open-source model via Ollama. In the cloud, Step Functions fans the 100 runs out to AWS Lambda, with DynamoDB, S3, API Gateway and Amplify, all defined in one AWS SAM template. It also runs fully locally, with no AWS account.",
-      "say": "Where A.W.S. fits. The fix agent is built with Strands Agents, A.W.S. open source, and runs on Amazon Bedrock, or an open source model through Ollama. In the cloud, Step Functions fans the hundred runs out to A.W.S. Lambda, with Dynamo D.B., S3, A.P.I. Gateway and Amplify, all defined in one A.W.S. SAM template. It also runs fully locally, with no A.W.S. account."
-    },
-    {
-      "id": "end",
-      "text": "Flake Court: find it before New Year, not on it.",
-      "say": "Flake Court. Find it before New Year, not on it."
-    }
-  ]
+ "_note": "One entry per scene. 'text' is the subtitle and what the neural voice (tts_edge.py) reads; 'say' (optional) is a spelled-out version for the Windows voice (tts.ps1). Scenes with 'offline'/'ollama' variants pick one by DEMO_MODE.",
+ "scenes": [
+  {
+   "id": "title",
+   "text": "Some code works all year, then breaks on New Year's Day. January 1st, 2027 is in ISO week 53 of 2026, so careless code prints \"2027 week 53\": a week that doesn't exist. Flake Court finds that code, and proves the fix."
+  },
+  {
+   "id": "who",
+   "text": "The tests pass all through December, so nobody notices until the on-call engineer gets paged on New Year's Eve. Flake Court is for developers and on-call engineers, to run before the holiday break."
+  },
+  {
+   "id": "pick",
+   "text": "Pick a project, here festive-shop, and run its tests 100 times."
+  },
+  {
+   "id": "grid",
+   "text": "Every run gets a different date, timezone, test order and random seed, all in parallel. Green passes. Red fails."
+  },
+  {
+   "id": "red",
+   "text": "Click a red square to see exactly what the code saw: a date right at New Year."
+  },
+  {
+   "id": "verdict",
+   "text": "Then Flake Court names the cause in plain words: the date. The failures only happen around New Year. Every other date passes."
+  },
+  {
+   "id": "fix",
+   "offline": {
+    "text": "Next: suggest a fix, and prove it. This recording uses offline mode, so this is the built-in demo fix, not AI."
+   },
+   "ollama": {
+    "text": "Next: suggest a fix, and prove it. The fix agent is built with Strands Agents, and runs an open-source coding model right on this laptop, through Ollama. No cloud, no API key."
+   }
+  },
+  {
+   "id": "diff",
+   "offline": {
+    "text": "The label paired the calendar year with the ISO week. The fix uses the ISO year instead."
+   },
+   "ollama": {
+    "text": "The agent switched the label to the ISO year. Before showing it, Flake Court tested the fix under the failing conditions. Only a fix that passes is ever shown."
+   }
+  },
+  {
+   "id": "proof",
+   "text": "Then the same 100 conditions run again, with the fix. All green. That's the proof."
+  },
+  {
+   "id": "tz",
+   "text": "One more example: a holiday planner's receipt test. Same 100 runs."
+  },
+  {
+   "id": "tzverdict",
+   "text": "This time the cause is the timezone. It fails exactly when the local date differs from the UTC date."
+  },
+  {
+   "id": "aws",
+   "text": "Where AWS fits: the fix agent is built with Strands Agents, AWS open source, and runs on a local open-source model or on Amazon Bedrock. For the cloud, one AWS SAM template defines Step Functions fanning the 100 runs out to Lambda, with DynamoDB, S3, API Gateway and Amplify. And it all runs locally, with no AWS account."
+  },
+  {
+   "id": "end",
+   "text": "Flake Court. Find it before New Year, not on it."
+  }
+ ]
 }

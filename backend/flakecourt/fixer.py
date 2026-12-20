@@ -135,7 +135,7 @@ def suggest_fix(project: str, target: str, results: list[dict], analysis: dict) 
 GUIDED_FORMAT = """Answer in exactly this format and nothing else:
 FILE: <project-relative path of the one application file you changed>
 ```python
-<the complete corrected file>
+<the complete corrected file, every line kept as it was (docstring and comments too) except the lines you fix>
 ```
 WHY: <two or three plain sentences: what the bug was and what you changed>"""
 
@@ -192,6 +192,14 @@ def _guided_fix(project: str, target: str, results: list[dict], analysis: dict, 
             message = NT + f"That answer was not in the expected format. {GUIDED_FORMAT}"
             continue
         patch = {"path": m_file[1], "content": m_code[1]}
+        dropped = _dropped_docstring(app[patch["path"]], patch["content"])
+        if dropped:
+            _log(f"attempt {attempt}: dropped the module docstring")
+            last = "it deleted lines it did not need to change"
+            message = (NT + f"Your file deleted the docstring at the top of {patch['path']}. Keep every line you do "
+                       f"not need to change, starting with:\n{dropped}\nChange only the line that causes the failure. "
+                       + GUIDED_FORMAT)
+            continue
         if _code_only(patch["content"]) == _code_only(app[patch["path"]]):
             _log(f"attempt {attempt}: no code changed")
             last = "it changed no code"
@@ -210,6 +218,14 @@ def _guided_fix(project: str, target: str, results: list[dict], analysis: dict, 
         message = (NT + f"That fix failed the check: {ok}/{len(out)} runs passed. "
                    f"A failure:\n{bad['log'][-1000:]}\nTry again. {GUIDED_FORMAT}")
     raise RuntimeError(f"The local model did not find a fix that passed its own check ({last}).")
+
+
+def _dropped_docstring(original: str, new: str) -> str:
+    """The original module docstring's first line if the new file lost it, else ''."""
+    first = original.lstrip().splitlines()[0] if original.strip() else ""
+    if first.startswith(('"""', "'''")) and first.strip() not in (ln.strip() for ln in new.splitlines()):
+        return first
+    return ""
 
 
 def _code_only(src: str) -> list[str]:

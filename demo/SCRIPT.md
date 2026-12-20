@@ -1,6 +1,6 @@
 # Flake Court demo video: script
 
-Final video: `demo/flake-court-demo.mp4` (1280x720, H.264 + AAC, about 2:35). Narration text: `narration.json` (`text` = subtitles, `say` = what the TTS voice reads).
+Final video: `demo/flake-court-demo.mp4` (1280x720, H.264 + AAC, about 2:35). Narration text: `narration.json` (`text` = subtitles and what the neural voice reads; `say` = spelled-out text for the Windows voice).
 
 | # | Scene (narration id) | On screen |
 |---|---|---|
@@ -37,4 +37,4 @@ powershell -ExecutionPolicy Bypass -File demo\make-demo.ps1
 powershell -ExecutionPolicy Bypass -File demo\make-demo.ps1 -Rehearse
 ```
 
-Files: `tts.ps1` (one WAV per scene, Windows TTS), `record.cjs` (Playwright recording, logs scene start times and the waits to cut), `build.cjs` (cuts the waits, mixes narration at the logged offsets, encodes MP4), `make-demo.ps1` (runs all of it). Other options: `DEMO_VOICE`, `DEMO_RATE`, `FIX_TIMEOUT_MS`.
+Files: `tts_edge.py` (one WAV per scene, natural neural voice via edge-tts, the default: `pip install edge-tts`, needs internet; `DEMO_VOICE`, `DEMO_RATE` e.g. `+5%`), `tts.ps1` (offline fallback with Windows TTS: set `DEMO_TTS=windows`), `record.cjs` (Playwright recording, logs scene start times and the waits to cut), `build.cjs` (cuts the waits, mixes narration at the logged offsets, encodes MP4), `make-demo.ps1` (runs all of it). Other options: `DEMO_VOICE`, `DEMO_RATE`, `FIX_TIMEOUT_MS`.
