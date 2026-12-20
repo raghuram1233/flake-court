@@ -34,11 +34,6 @@ The cloud version stays in the repo as the deployable design: `template.yaml` de
 
 Everything marked cloud design is in the repo and was not deployed for the demo, because we have no AWS account. The demo runs locally.
 
-## AI tools used
-
-- **Strands Agents** with **Qwen2.5-Coder (via Ollama)**, an open-source model running on the user's own PC, is part of the product: it suggests the fixes. Amazon Bedrock is the optional cloud alternative.
-- **Claude Code** (Anthropic) helped write the code and documentation.
-
 ## What's next
 
 More bug types (daylight-saving changes, leap days), and running against any public GitHub repository, not only the bundled demo.

@@ -205,11 +205,6 @@ Locally: free. Ollama and the model run on your PC.
 
 On AWS, per 100-run check: about 100 Lambda invocations of ~1–2 s at 1 GB, ~200 DynamoDB writes, 100 small S3 objects, one Step Functions execution with ~200 state transitions, all within Free Tier for a demo. The fix agent makes a handful of Bedrock calls per fix.
 
-## AI tools used
-
-- **Strands Agents** (AWS open source) with a local open-source model, **Qwen2.5-Coder through Ollama** (default `qwen2.5-coder:7b`), is part of the product: it suggests the fixes. Amazon Bedrock is the optional cloud model.
-- **Claude Code** (Anthropic) helped write the code and docs.
-
 ## Credits and licenses
 
 - [pytest](https://pytest.org) (MIT), [freezegun](https://github.com/spulec/freezegun) (Apache-2.0), [Strands Agents](https://github.com/strands-agents/sdk-python) (Apache-2.0), [Ollama](https://ollama.com) (MIT), [Qwen2.5-Coder](https://github.com/QwenLM/Qwen2.5-Coder) (Apache-2.0), [pydantic](https://github.com/pydantic/pydantic) (MIT), [React](https://react.dev) (MIT), [Vite](https://vite.dev) (MIT).
