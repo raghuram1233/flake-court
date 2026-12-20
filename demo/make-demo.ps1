@@ -17,7 +17,7 @@ $demo = $PSScriptRoot
 $repo = Split-Path $demo -Parent
 $mode = if ($env:DEMO_MODE) { $env:DEMO_MODE } else { "offline" }
 if ($mode -notin @("offline", "ollama")) { throw "DEMO_MODE must be offline or ollama" }
-$tools = if ($env:TOOLS_DIR) { $env:TOOLS_DIR } else { Join-Path $env:TEMP "claude\s\531273310219\scratchpad\rec" }
+$tools = if ($env:TOOLS_DIR) { $env:TOOLS_DIR } else { Join-Path $PSScriptRoot ".tools" }
 $port = if ($env:DEMO_PORT) { $env:DEMO_PORT } else { "8010" }
 $work = Join-Path $tools "work-$mode"
 $out = if ($mode -eq "offline") { Join-Path $demo "flake-court-demo.mp4" } else { Join-Path $demo "flake-court-demo-ollama.mp4" }

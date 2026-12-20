@@ -22,7 +22,7 @@ The verdict numbers change from run to run because the 100 conditions are random
 
 ## Re-record
 
-Needs a tools folder with `npm i playwright ffmpeg-static` and `npx playwright install chromium` (default: `%TEMP%\claude\s\531273310219\scratchpad\rec`, or set `TOOLS_DIR`). The script starts and stops its own app server on port 8010 (`DEMO_PORT`), so the port must be free.
+Needs a tools folder with `npm i playwright ffmpeg-static` and `npx playwright install chromium` (default: `demo\.tools`, or set `TOOLS_DIR`). Set it up with `cd demo; mkdir .tools; cd .tools; npm init -y; npm i playwright ffmpeg-static; npx playwright install chromium`. The script starts and stops its own app server on port 8010 (`DEMO_PORT`), so the port must be free.
 
 ```powershell
 # offline fix (default) -> demo\flake-court-demo.mp4

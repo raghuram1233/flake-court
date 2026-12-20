@@ -10,3 +10,4 @@ __pycache__/
 .ruff_cache/
 # demo videos go on YouTube, not in git
 demo/*.mp4
+demo/.tools/
