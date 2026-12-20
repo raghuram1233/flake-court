@@ -64,7 +64,7 @@ Built for Winter Hacks (WeMakeDevs x AWS Builder Center).
 
 Where AWS fits: Strands Agents (AWS open source) is the fix agent, running a local open-source model (Qwen2.5-Coder via Ollama) or Amazon Bedrock. AWS SAM, Lambda, Step Functions, DynamoDB, S3, API Gateway and Amplify make up the cloud design in the repo.
 
-Code: https://github.com/nari143/aws_contest
+Code: https://github.com/raghuram1233/flake-court
 Demo video: <TODO: YouTube link>
 
 Chapters:
@@ -79,12 +79,12 @@ Adjust the chapter times to the real video. The video must show where AWS fits (
 
 ## Links to paste in the form
 
-- Repo: https://github.com/nari143/aws_contest
+- Repo: https://github.com/raghuram1233/flake-court
 - Video: <TODO: YouTube link>
 
 ## Final checklist
 
-- [ ] Public repo pushed (https://github.com/nari143/aws_contest), with README, WRITEUP, LICENSE
+- [ ] Public repo pushed (https://github.com/raghuram1233/flake-court), with README, WRITEUP, LICENSE
 - [ ] Demo video under 3 minutes, shows where AWS fits, uploaded to YouTube (public or unlisted)
 - [ ] Video link tested in a signed-out browser
 - [ ] Student verification on AWS Builder Center done
