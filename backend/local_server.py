@@ -2,6 +2,7 @@
 
     python backend/local_server.py            # AI fix via Bedrock (needs AWS credentials)
     python backend/local_server.py --offline  # no AWS: built-in demo fix, clearly labelled "not AI"
+    python backend/local_server.py --ollama   # no AWS: AI fix with a local open-source model (Ollama)
 
 Serves the built website from frontend/dist if it exists: open http://localhost:8000
 """
@@ -90,8 +91,16 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--offline", action="store_true", help="use the built-in demo fix instead of Bedrock")
+    ap.add_argument("--ollama", nargs="?", const="qwen2.5-coder:7b", metavar="MODEL",
+                    help="AI fix with a local open-source model through Ollama (default qwen2.5-coder:7b)")
     args = ap.parse_args()
+    mode = "Bedrock fix"
     if args.offline:
         os.environ["FLAKE_OFFLINE_FIX"] = "1"
-    print(f"Flake Court running at http://localhost:{args.port}" + ("  (offline fix mode)" if args.offline else ""))
+        mode = "offline fix mode"
+    elif args.ollama:
+        os.environ["FLAKE_AI"] = "ollama"
+        os.environ["OLLAMA_MODEL"] = args.ollama
+        mode = f"AI fix: Ollama {args.ollama}"
+    print(f"Flake Court running at http://localhost:{args.port}  ({mode})")
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()

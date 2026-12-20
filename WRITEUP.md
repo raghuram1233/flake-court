@@ -12,19 +12,32 @@ You pick a project and a test. Flake Court runs it 100 times, each time with a d
 
 The main demo is a small festive gift shop with a real New Year bug in its "delivery week" label. A second demo, a holiday planner, has three more bugs, one for each of the other conditions: a receipt printed with the UTC date instead of the customer's (timezone), a gift list that leaks between tests (test order), and a secret santa draw that can pair someone with themselves (random seed). Flake Court names the right cause for each.
 
+## Open source and local first
+
+Our team has no AWS account, so Flake Court runs fully on one PC. The 100 test runs use a thread pool, and the fix agent is **Strands Agents** (AWS open source) driving a **local open-source model, Qwen2.5-Coder through Ollama**. No cloud account, no API key, and no code leaves the machine. Start it with `python backend/local_server.py --ollama`. The site labels each fix with the model that wrote it, for example "AI · Strands Agents + qwen2.5-coder:7b (open-source, on this PC)".
+
+There are two other modes. `--offline` uses a built-in fix for the festive-shop bug only and is labelled "offline (not AI)". With no flag, the agent uses Amazon Bedrock instead.
+
+Tested on a laptop with a 4 GB RTX 3050 using `qwen2.5-coder:7b`: the local agent fixed the date, test-order and random-seed bugs in 45 to 70 seconds each, and all 100 conditions passed when rerun with each fix. It did not fix the timezone bug (its best try passed 6 of 8 checks), and Flake Court reports that instead of showing an unchecked fix.
+
+The cloud version stays in the repo as the deployable design: `template.yaml` defines it with AWS SAM. The grids, the cause analysis and the proof rerun work the same locally and on AWS. Only the fix step needs an AI model.
+
 ## Where AWS fits
 
-- **AWS Step Functions** fans the 100 runs out in parallel with a Map state, then calls the analysis step.
-- **AWS Lambda** runs pytest once per condition, analyses the results, serves the API and runs the fix agent.
-- **Amazon DynamoDB** stores runs, results, the analysis and the fix; **Amazon S3** stores every full test log.
-- **Amazon Bedrock** with **Strands Agents** (AWS open source) powers the fix agent. It has three tools: list files, read a file, and `try_fix`, which reruns the tests with a candidate fix under the failing conditions. It only answers with a fix that passed its own check.
-- **Amazon API Gateway** serves the API; **AWS Amplify Hosting** serves the React site.
-- **AWS SAM** (AWS open source) defines all of it in one `template.yaml`.
+- **Strands Agents** (AWS open source) is the fix agent in every AI mode, local or cloud. It has three tools: list files, read a file, and `try_fix`, which reruns the tests with a candidate fix under the failing conditions. It only answers with a fix that passed its own check. Locally its model comes from Ollama. In the cloud it uses Amazon Bedrock.
+- **AWS SAM** (AWS open source) defines the cloud deployment in one `template.yaml`.
+- **AWS Step Functions** fans the 100 runs out in parallel with a Map state, then calls the analysis step (cloud design; locally a thread pool does this).
+- **AWS Lambda** runs pytest once per condition, analyses the results, serves the API and runs the fix agent (cloud design).
+- **Amazon DynamoDB** stores runs, results, the analysis and the fix; **Amazon S3** stores every full test log (cloud design; locally an in-memory store does this).
+- **Amazon API Gateway** serves the API; **AWS Amplify Hosting** serves the React site (cloud design).
+- **Amazon Bedrock** is the optional cloud model for the fix agent.
+
+Everything marked cloud design is in the repo and was not deployed for the demo, because we have no AWS account. The demo runs locally.
 
 ## AI tools used
 
-- Claude Code (Anthropic, Claude Opus 5.5) helped write the code and documentation.
-- Amazon Bedrock (Anthropic Claude via Strands Agents) is part of the product.
+- **Strands Agents** with **Qwen2.5-Coder (via Ollama)**, an open-source model running on the user's own PC, is part of the product: it suggests the fixes. Amazon Bedrock is the optional cloud alternative.
+- **Claude Code** (Anthropic) helped write the code and documentation.
 
 ## What's next
 

@@ -142,11 +142,17 @@ function diffLines(a, b) {
   return out.filter((_, idx) => keep.has(idx));
 }
 
+function fixLabel(mode) {
+  if (mode === "bedrock") return "AI · Amazon Bedrock + Strands Agents";
+  if (mode?.startsWith("ollama:")) return `AI · Strands Agents + ${mode.slice(7)} (open-source, on this PC)`;
+  return mode;
+}
+
 function FixPanel({ fix }) {
   return (
     <section className="card">
       <h2>
-        Suggested fix <span className={"badge" + (fix.mode === "bedrock" ? "" : " warn")}>{fix.mode === "bedrock" ? "AI · Amazon Bedrock + Strands Agents" : fix.mode}</span>
+        Suggested fix <span className={"badge" + (fix.mode === "bedrock" || fix.mode?.startsWith("ollama:") ? "" : " warn")}>{fixLabel(fix.mode)}</span>
       </h2>
       <p>{fix.explanation}</p>
       <pre className="diff">
