@@ -26,7 +26,13 @@ certain conditions (date, timezone, test order or random seed). You are told whi
 condition causes the failures. Find the bug in the application code (not the tests),
 make the smallest change that fixes it, and check it with try_fix before answering.
 Never weaken or delete a test. Keep the rest of the file exactly as it is.
-Use only the Python standard library: no new packages (no pytz, no dateutil)."""
+Use only the Python standard library: no new packages (no pytz, no dateutil).
+How the conditions are applied: the clock is frozen with freezegun, and the
+timezone is the user's local timezone, given as freezegun's tz_offset. So the
+user's local time is exactly what datetime.now() and date.today() return, and
+datetime.utcnow() is UTC. Code that reads a timezone some other way
+(astimezone(), time.localtime(), utcoffset()) sees the machine's real timezone,
+not the simulated one."""
 
 
 class Fix(BaseModel):

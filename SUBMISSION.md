@@ -49,7 +49,7 @@ python backend/local_server.py --ollama
 
 Then open http://localhost:8000. No AI available? Use `python backend/local_server.py --offline` (built-in fix for the festive-shop demo only).
 
-Tested on a laptop with a 4 GB RTX 3050 using `qwen2.5-coder:7b`: the local agent fixed the date, test-order and random-seed bugs in 45 to 70 seconds each, and all 100 conditions passed when rerun with each fix. It did not fix the timezone bug (its best try passed 6 of 8 checks), and Flake Court reports that instead of showing an unchecked fix.
+Tested on a laptop with a 4 GB RTX 3050 using `qwen2.5-coder:7b`: the local agent fixed all four demo bugs (date, timezone, test order and random seed) in 40 to 100 seconds each, and all 100 conditions passed when rerun with each fix. The timezone fix needed one thing: the agent is told how Flake Court fakes the clock (freezegun's tz_offset), so it uses `datetime.now()` instead of working out an offset by hand. If no try passes its check, Flake Court says so instead of showing an unchecked fix.
 
 ## Demo video (YouTube, under 3 minutes, public or unlisted)
 

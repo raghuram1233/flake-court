@@ -18,7 +18,7 @@ Our team has no AWS account, so Flake Court runs fully on one PC. The 100 test r
 
 There are two other modes. `--offline` uses a built-in fix for the festive-shop bug only and is labelled "offline (not AI)". With no flag, the agent uses Amazon Bedrock instead.
 
-Tested on a laptop with a 4 GB RTX 3050 using `qwen2.5-coder:7b`: the local agent fixed the date, test-order and random-seed bugs in 45 to 70 seconds each, and all 100 conditions passed when rerun with each fix. It did not fix the timezone bug (its best try passed 6 of 8 checks), and Flake Court reports that instead of showing an unchecked fix.
+Tested on a laptop with a 4 GB RTX 3050 using `qwen2.5-coder:7b`: the local agent fixed all four demo bugs (date, timezone, test order and random seed) in 40 to 100 seconds each, and all 100 conditions passed when rerun with each fix. The timezone fix needed one thing: the agent is told how Flake Court fakes the clock (freezegun's tz_offset), so it uses `datetime.now()` instead of working out an offset by hand. If no try passes its check, Flake Court says so instead of showing an unchecked fix.
 
 The cloud version stays in the repo as the deployable design: `template.yaml` defines it with AWS SAM. The grids, the cause analysis and the proof rerun work the same locally and on AWS. Only the fix step needs an AI model.
 

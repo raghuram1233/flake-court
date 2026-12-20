@@ -152,7 +152,7 @@ Optional environment variables:
 
 A small local model is unreliable at choosing tools by itself, so in Ollama mode the agent works in a guided loop: it gets the code and one failure log in its prompt, answers with a corrected file, and Flake Court checks that file under the failing conditions, sending any failure back, for up to 4 tries. With Bedrock the agent uses its tools (list_files, read_file, try_fix) on its own. Either way it only returns a fix that passed its own check.
 
-Tested on a laptop with a 4 GB RTX 3050 using `qwen2.5-coder:7b`: the local agent fixed the date, test-order and random-seed bugs in 45 to 70 seconds each, and all 100 conditions passed when rerun with each fix. It did not fix the timezone bug (its best try passed 6 of 8 checks), and Flake Court reports that instead of showing an unchecked fix.
+Tested on a laptop with a 4 GB RTX 3050 using `qwen2.5-coder:7b`: the local agent fixed all four demo bugs (date, timezone, test order and random seed) in 40 to 100 seconds each, and all 100 conditions passed when rerun with each fix. The timezone fix needed one thing: the agent is told how Flake Court fakes the clock (freezegun's tz_offset), so it uses `datetime.now()` instead of working out an offset by hand. If no try passes its check, Flake Court says so instead of showing an unchecked fix.
 
 ### Option 2: no AI (offline fallback)
 
