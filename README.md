@@ -6,6 +6,18 @@ Built for **Winter Hacks** (WeMakeDevs × AWS Builder Center, Dec 17–20, 2026)
 
 **Demo video (2:25):** https://youtu.be/TLCp1KnhVTY
 
+![The same test run 100 times: 9 runs fail around New Year. With the AI's fix, the same 100 conditions all pass.](docs/before-after.png)
+
+## Quick start (Windows, no cloud account)
+
+```powershell
+git clone https://github.com/raghuram1233/flake-court
+cd flake-court
+powershell -ExecutionPolicy Bypass -File .\start.ps1
+```
+
+It checks for Python 3.11+, Node 20+ and [Ollama](https://ollama.com/download), installs what the project needs, downloads the open-source model `qwen2.5-coder:7b` (about 5 GB, first run only), builds the site and opens http://localhost:8000. Pick **festive-shop**, click **Run it 100 times**, then **Suggest a fix and prove it**. No Ollama? Run `.\start.ps1 -Offline` for the built-in demo fix (not AI).
+
 Some code works all year, then fails around January 1. Example: January 1, 2027 is in ISO week 53 of 2026. Careless code prints "2027 week 53", a week that does not exist. The tests pass in December, so nobody notices until the pager goes off on New Year's Eve.
 
 Flake Court:
@@ -14,7 +26,11 @@ Flake Court:
 2. It runs the test **100 times, side by side**, each time changing the **date, timezone, test order and random seed**. On your PC it uses a thread pool. On AWS it uses Lambda and Step Functions.
 3. It shows a 10×10 grid: green for a pass, red for a failure.
 4. It works out **which condition causes the failures**, e.g. "When the date is Dec 27 to Jan 1: 12 of 27 runs failed. Otherwise: 0 of 73."
+
+   ![Verdict: cause is the date, with how much each condition explains](docs/verdict.png)
 5. An **AI agent (Strands Agents, AWS open source)** reads the code, tries fixes against the failing conditions, and suggests the smallest one that works. The model is a **local open-source model through Ollama**, or Amazon Bedrock.
+
+   ![The AI's fix: use the ISO year with the ISO week](docs/fix.png)
 6. It **reruns the same 100 conditions with the fix** and shows a second grid beside the first, all green.
 
 ## Architecture
