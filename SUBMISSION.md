@@ -1,6 +1,6 @@
 # Flake Court: submission text (Winter Hacks)
 
-Paste each section into the matching form field. Search for `TODO` and `<` before submitting.
+Paste each section into the matching form field. Everything below is filled in.
 
 ## Project name
 
@@ -82,12 +82,12 @@ The video must show where AWS fits (for example the Strands Agents code and the 
 ## Links to paste in the form
 
 - Repo: https://github.com/raghuram1233/flake-court
-- Video: <TODO: YouTube link>
+- Video: https://youtu.be/TLCp1KnhVTY
 
 ## Final checklist
 
-- [ ] Public repo pushed (https://github.com/raghuram1233/flake-court), with README, WRITEUP, LICENSE
-- [ ] Demo video under 3 minutes, shows where AWS fits, uploaded to YouTube (public or unlisted)
-- [ ] Video link tested in a signed-out browser
+- [x] Public repo pushed (https://github.com/raghuram1233/flake-court), with README, WRITEUP, LICENSE
+- [x] Demo video under 3 minutes, shows where AWS fits, uploaded to YouTube (public or unlisted)
+- [x] Video link reachable signed out (checked with an anonymous request)
 - [ ] Student verification on AWS Builder Center done
 - [ ] Form submitted before midnight IST tonight

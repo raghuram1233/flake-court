@@ -4,6 +4,8 @@
 
 Built for **Winter Hacks** (WeMakeDevs × AWS Builder Center, Dec 17–20, 2026).
 
+**Demo video (2:25):** https://youtu.be/TLCp1KnhVTY
+
 Some code works all year, then fails around January 1. Example: January 1, 2027 is in ISO week 53 of 2026. Careless code prints "2027 week 53", a week that does not exist. The tests pass in December, so nobody notices until the pager goes off on New Year's Eve.
 
 Flake Court:
